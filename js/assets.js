@@ -63,16 +63,20 @@
 
   /* key: 'keyvisual' | 'yu' | 'toka' | 'banso'（旧試作版の 'kv' も互換で受ける）
      キービジュアルは配置先により .jpg / .jpeg 両方あり得るため候補を順に試す。 */
-  function candidates(key) {
+  function candidates(key, expr) {
     if (customImages[key]) return [customImages[key]];
     if (key === 'keyvisual') {
       if (customImages.kv) return [customImages.kv];
       return ['images/keyvisual.jpg', 'images/keyvisual.jpeg'];
     }
     var c = CHARACTERS[key];
-    /* キャラ画はSD版（yuSD.png等）を優先し、未配置・LFSポインタ等で
-       読み込めなければ通常版（yu.png等）へ落とす */
-    return c ? [c.file, c.fileAlt] : [fallbackSvg('？', '#94a3b8')];
+    if (!c) return [fallbackSvg('？', '#94a3b8')];
+    /* 表情差分（yu_smile.png等）→ SD版（yuSD.png等）→ 通常版（yu.png等）の順。
+       未配置・LFSポインタ等で読み込めなければ次候補へ落とす */
+    var list = [];
+    if (expr) list.push('images/' + key + '_' + expr + '.png');
+    list.push(c.file, c.fileAlt);
+    return list;
   }
 
   function resolve(key) {
@@ -88,9 +92,9 @@
 
   /* img要素に画像を設定し、読み込めなければSVGフォールバックへ落とす。
      白単色背景の差分・未配置でもレイアウトが潰れないための保険。 */
-  function setImage(img, key) {
+  function setImage(img, key, expr) {
     if (!img) return;
-    var list = candidates(key);
+    var list = candidates(key, expr);
     var i = 0;
     img.onerror = function () {
       i += 1;

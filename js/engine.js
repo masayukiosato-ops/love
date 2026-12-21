@@ -221,12 +221,12 @@
     el.logBox.scrollTop = el.logBox.scrollHeight;
   }
 
-  function setDialogue(speakerId, label, text) {
+  function setDialogue(speakerId, label, text, expr) {
     el.sceneLabel.textContent = label || '';
     el.speakerName.textContent = assets.CHARACTERS[speakerId]
       ? assets.CHARACTERS[speakerId].name : '';
     el.dialogueText.textContent = text;
-    assets.setImage(el.imgSpeaker, speakerId);
+    assets.setImage(el.imgSpeaker, speakerId, expr);
   }
 
   function renderScene() {
@@ -240,7 +240,7 @@
     }
 
     var scene = scenes()[state.sceneIndex];
-    setDialogue(scene.speaker, scene.label, scene.text);
+    setDialogue(scene.speaker, scene.label, scene.text, scene.expr);
 
     scene.choices.forEach(function (choice) {
       var btn = document.createElement('button');
@@ -260,7 +260,7 @@
     renderStatus();
     renderLog();
 
-    setDialogue(choice.replySpeaker, scene.label, choice.reply);
+    setDialogue(choice.replySpeaker, scene.label, choice.reply, choice.replyExpr);
     el.choicesBox.innerHTML = '';
 
     var isLast = state.sceneIndex >= scenes().length - 1;
