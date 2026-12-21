@@ -24,7 +24,8 @@
       name: 'ゆうくん',
       role: '看護学生・熱血',
       motto: '『全力で頑張ります！』',
-      file: 'images/yu.png',
+      file: 'images/yuSD.png',
+      fileAlt: 'images/yu.png',
       fallbackLabel: 'ゆ',
       fallbackColor: '#3b82f6'
     },
@@ -33,7 +34,8 @@
       name: 'トーカちゃん',
       role: '看護学生・優等生',
       motto: '『寄り添う看護を大切に』',
-      file: 'images/toka.png',
+      file: 'images/tokaSD.png',
+      fileAlt: 'images/toka.png',
       fallbackLabel: 'ト',
       fallbackColor: '#ec4899'
     },
@@ -42,7 +44,8 @@
       name: 'ばんそうさん',
       role: '指導教員・循環器',
       motto: '『考えろ。選べ。動け。』',
-      file: 'images/banso.png',
+      file: 'images/bansoSD.png',
+      fileAlt: 'images/banso.png',
       fallbackLabel: 'ば',
       fallbackColor: '#6366f1'
     }
@@ -67,7 +70,9 @@
       return ['images/keyvisual.jpg', 'images/keyvisual.jpeg'];
     }
     var c = CHARACTERS[key];
-    return c ? [c.file] : [fallbackSvg('？', '#94a3b8')];
+    /* キャラ画はSD版（yuSD.png等）を優先し、未配置・LFSポインタ等で
+       読み込めなければ通常版（yu.png等）へ落とす */
+    return c ? [c.file, c.fileAlt] : [fallbackSvg('？', '#94a3b8')];
   }
 
   function resolve(key) {

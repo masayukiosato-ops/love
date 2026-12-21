@@ -29,6 +29,7 @@
     list.push('images/event_exam_result.jpg');
     list.push('images/keyvisual.jpeg');
     list.push('images/keyvisual.jpg');
+    list.push('images/' + routeId + 'SD.png');
     list.push('images/' + routeId + '.png');
     return list;
   }
