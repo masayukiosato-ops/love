@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>看護実習 恋愛シミュレーション | ゆうくん・トーカちゃん・ばんそうさん</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #F4F7FB;
+    --card: #FFFFFF;
+    --text: #1E293B;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --primary: #3B82F6;
+    --pink: #EC4899;
+    --purple: #6366F1;
+    --radius: 16px;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg) !important;
+    color: var(--text) !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    line-height: 1.5;
+    min-height: 100dvh;
+  }
+  .app {
+    max-width: 460px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .header-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .header-actions {
+    display: flex;
+    gap: 6px;
+  }
+  .btn-chip {
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-chip:active { transform: scale(0.97); }
+  main { padding: 14px; flex: 1; }
+
+  /* Title Screen */
+  .kv-wrap {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: linear-gradient(135deg, #DBEAFE 0%, #FCE7F3 50%, #EDE9FE 100%);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    position: relative;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .kv-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .kv-placeholder {
+    text-align: center;
+    padding: 16px;
+    color: #334155;
+  }
+  .kv-placeholder .badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.9);
+    color: var(--pink);
+    font-weight: 800;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .kv-placeholder h1 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 900;
+    color: #0F172A;
+  }
+  .kv-placeholder p {
+    margin: 0;
+    font-size: 12px;
+    color: #475569;
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: #E2E8F0;
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 9px 4px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .tab-btn.active {
+    background: #FFFFFF;
+    color: var(--text);
+    box-shadow: 0 2px 6px rgba(15,23,42,0.08);
+  }
+
+  .char-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .char-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+  .avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 3px solid #E2E8F0;
+    background: #F1F5F9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .char-meta .role {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+  .char-meta h2 { margin: 0; font-size: 18px; font-weight: 900; }
+  .char-meta .motto { font-size: 12px; font-weight: 700; color: #334155; margin-top: 2px; }
+  .char-desc { font-size: 13px; color: #475569; margin: 8px 0 12px; }
+  .card-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-primary {
+    flex: 1;
+    border: none;
+    border-radius: 12px;
+    padding: 13px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #FFFFFF;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(59,130,246,0.25);
+  }
+  .btn-secondary {
+    border: 1px solid var(--border);
+    background: #F8FAFC;
+    color: var(--text);
+    border-radius: 12px;
+    padding: 13px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Game Screen */
+  .stats-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .stat-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .stat-row:last-child { margin-bottom: 0; }
+  .stat-label { width: 108px; color: #334155; flex-shrink: 0; }
+  .progress {
+    flex: 1;
+    height: 10px;
+    background: #E2E8F0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+  .stat-val { width: 32px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  .scene-badge {
+    display: inline-block;
+    background: #E0F2FE;
+    color: #0369A1;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .chat-log {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .msg {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .msg-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    overflow: hidden;
+    flex-shrink: 0;
+    border: 2px solid #E2E8F0;
+    background: #FFFFFF;
+  }
+  .msg-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bubble {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 4px 14px 14px 14px;
+    padding: 10px 12px;
+    flex: 1;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+  }
+  .bubble.narrator {
+    background: #F1F5F9;
+    border-radius: 12px;
+    font-size: 12px;
+    color: #475569;
+  }
+  .bubble-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+  .speaker { font-size: 12px; font-weight: 800; color: #0F172A; }
+  .expr-tag {
+    font-size: 10px;
+    font-weight: 700;
+    background: #FEF3C7;
+    color: #92400E;
+    padding: 2px 6px;
+    border-radius: 999px;
+  }
+  .bubble-text { font-size: 13px; color: #1E293B; margin: 0; }
+
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .choice-btn {
+    width: 100%;
+    text-align: left;
+    background: #FFFFFF;
+    border: 2px solid #CBD5E1;
+    color: #0F172A;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .choice-btn:active {
+    background: #EFF6FF;
+    border-color: var(--primary);
+    transform: scale(0.99);
+  }
+
+  /* Ending */
+  .ending-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .ending-type {
+    display: inline-block;
+    background: #FCE7F3;
+    color: #BE185D;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .ending-card h2 { margin: 0 0 8px; font-size: 20px; font-weight: 900; }
+  .ending-card p { font-size: 13px; color: #475569; margin: 0 0 14px; }
+  .wallpaper-preview {
+    max-width: 220px;
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin: 12px auto 0;
+    display: block;
+    box-shadow: var(--shadow);
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.55);
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #FFFFFF;
+    color: var(--text);
+    width: 100%;
+    max-width: 420px;
+    max-height: 85dvh;
+    overflow-y: auto;
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: 0 12px 32px rgba(15,23,42,0.2);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .modal-head h3 { margin: 0; font-size: 16px; font-weight: 900; }
+  .close-btn {
+    border: none;
+    background: #F1F5F9;
+    color: #334155;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .upload-row {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .upload-row input[type="file"] { max-width: 180px; font-size: 11px; }
+  .code-box {
+    background: #0F172A;
+    color: #E2E8F0;
+    padding: 10px;
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    overflow-x: auto;
+    white-space: pre;
+    margin-top: 8px;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="header-title">🩺 看護実習 恋愛シミュレーション</div>
+    <div class="header-actions">
+      <button class="btn-chip" id="btnSettings">🖼️ 画像設定</button>
+      <button class="btn-chip hidden" id="btnHome">タイトル</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- タイトル画面 -->
+    <section id="screenTitle">
+      <div class="kv-wrap" id="kvBox">
+        <img id="kvImg" src="images/keyvisual.jpg" alt="キービジュアル" onerror="this.style.display='none';document.getElementById('kvPlaceholder').style.display='block';">
+        <div class="kv-placeholder" id="kvPlaceholder" style="display:none;">
+          <span class="badge">恋愛 × 看護実習・国試対策</span>
+          <h1>看護実習 恋愛シミュレーション</h1>
+          <p>ゆうくん・トーカちゃん・ばんそうさん<br>恋も実習も、全力で走り抜ける！</p>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-char="yu">ゆうくん編</button>
+        <button class="tab-btn" data-char="toka">トーカちゃん編</button>
+        <button class="tab-btn" data-char="banso">ばんそうさん編</button>
+      </div>
+
+      <div class="char-card" id="charCard"></div>
+    </section>
+
+    <!-- ゲーム画面 -->
+    <section id="screenGame" class="hidden">
+      <div class="stats-bar" id="statsBar"></div>
+      <div class="scene-badge" id="sceneBadge"></div>
+      <div class="chat-log" id="chatLog"></div>
+      <div class="choices" id="choicesBox"></div>
+    </section>
+
+    <!-- エンディング画面 -->
+    <section id="screenEnding" class="hidden">
+      <div class="ending-card" id="endingCard"></div>
+    </section>
+  </main>
+</div>
+
+<!-- プロフィールモーダル -->
+<div class="modal-backdrop" id="profileModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="profileModalTitle">プロフィール</h3>
+      <button class="close-btn" onclick="closeModal('profileModal')">×</button>
+    </div>
+    <div id="profileModalBody"></div>
+  </div>
+</div>
+
+<!-- 画像設定モーダル -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>🖼️ 画像設定（GitHub / ローカル）</h3>
+      <button class="close-btn" onclick="closeModal('settingsModal')">×</button>
+    </div>
+    <p style="font-size:12px;color:#475569;margin-top:0;">
+      優先順位：①ここで選択した画像（localStorage保存）→ ②<code>images/</code> フォルダの相対パス → ③内蔵SVGアイコン
+    </p>
+    <div class="upload-row">
+      <div><strong>キービジュアル</strong><br><span style="color:#64748B;">images/keyvisual.jpg</span></div>
+      <input type="file" accept="image/*" onchange="handleUpload('kv', this)">
+    </div>
+    <div class="upload-row">
+      <div><strong>ゆうくん</strong><br><span style="color:#64748B;">images/yu.png</span></div>
+      <input type="file" accept="image/*" onchange="handleUpload('yu', this)">
+    </div>
+    <div class="upload-row">
+      <div><strong>トーカちゃん</strong><br><span style="color:#64748B;">images/toka.png</span></div>
+      <input type="file" accept="image/*" onchange="handleUpload('toka', this)">
+    </div>
+    <div class="upload-row">
+      <div><strong>ばんそうさん</strong><br><span style="color:#64748B;">images/banso.png</span></div>
+      <input type="file" accept="image/*" onchange="handleUpload('banso', this)">
+    </div>
+    <button class="btn-secondary" style="width:100%;margin-top:6px;" onclick="clearImages()">カスタム画像をリセット</button>
+    <div style="font-size:12px;font-weight:800;margin-top:12px;">GitHub Pages 推奨フォルダ構成</div>
+    <div class="code-box">リポジトリ直下/
+├── index.html
+└── images/
+    ├── keyvisual.jpg
+    ├── yu.png
+    ├── toka.png
+    └── banso.png</div>
+  </div>
+</div>
+
+<canvas id="wallpaperCanvas" width="1080" height="1920" class="hidden"></canvas>
+
+<script>
+const STORAGE_KEY = 'nursing_sim_images_v1';
+const customImages = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+
+const CHARS = {
+  yu: {
+    id: 'yu',
+    name: 'ゆうくん',
+    routeTitle: 'ゆうくん 主人公編',
+    role: '看護学生・熱血',
+    badgeBg: '#DBEAFE',
+    badgeColor: '#1D4ED8',
+    btnColor: '#2563EB',
+    motto: '『全力で頑張ります！』',
+    shortDesc: 'やる気は120%でも空回りしがち。指導者さんの前で頭が真っ白になるけど、トーカちゃんをひそかに意識しながら全力で走り抜ける！',
+    traits: ['熱血で素直、努力家', 'やる気は120%、でも空回りしがち', '指導者さんの前で頭が真っ白になる', 'トーカちゃんをひそかに意識…？'],
+    defaultFile: 'images/yu.png',
+    fallbackColor: '#3B82F6',
+    statA: { label: 'トーカちゃんの好感度', color: '#EC4899' },
+    statB: { label: '看護力（合格ライン）', color: '#3B82F6' }
+  },
+  toka: {
+    id: 'toka',
+    name: 'トーカちゃん',
+    routeTitle: 'トーカちゃん 主人公編',
+    role: '看護学生・優等生',
+    badgeBg: '#FCE7F3',
+    badgeColor: '#BE185D',
+    btnColor: '#DB2777',
+    motto: '『寄り添う看護を大切に』',
+    shortDesc: 'いつも笑顔で患者さんにも大人気。しっかり者でゆうくんの良き相棒だけど、実はゆうくんの真っ直ぐな所が…？',
+    traits: ['紅一点の優等生', 'いつも笑顔で患者さんにも大人気', 'しっかり者でゆうくんの良き相棒', '実はゆうくんの真っ直ぐな所が…？'],
+    defaultFile: 'images/toka.png',
+    fallbackColor: '#EC4899',
+    statA: { label: 'ゆうくんへのときめき', color: '#EC4899' },
+    statB: { label: '心の余裕（無理防止）', color: '#10B981' }
+  },
+  banso: {
+    id: 'banso',
+    name: 'ばんそうさん',
+    routeTitle: 'ばんそうさん 主人公編',
+    role: '指導教員・循環器',
+    badgeBg: '#EDE9FE',
+    badgeColor: '#5B21B6',
+    btnColor: '#6366F1',
+    motto: '『考えろ・選べ・動け！』',
+    shortDesc: '臨床・施設経験を経て看護教員（成人看護・循環器）に。優しく頼れる存在でありながら、時に鋭いツッコミ役。',
+    traits: ['看護教員（成人看護・循環器）', '臨床・施設経験を経て教員に', '優しく頼れる、時にツッコミ役', '学生2人の成長と恋をそっと見守る'],
+    defaultFile: 'images/banso.png',
+    fallbackColor: '#6366F1',
+    statA: { label: '指導者としての信頼', color: '#6366F1' },
+    statB: { label: '見守る距離感', color: '#0EA5E9' }
+  }
+};
+
+function makeFallbackSvg(label, color) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="${color}"/><text x="60" y="72" text-anchor="middle" font-size="44" font-family="sans-serif" font-weight="bold" fill="#fff">${label}</text></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+
+function getCharImgSrc(id) {
+  if (customImages[id]) return customImages[id];
+  return CHARS[id].defaultFile;
+}
+
+function getCharFallback(id) {
+  const map = { yu: 'ゆ', toka: 'ト', banso: 'ば' };
+  return makeFallbackSvg(map[id], CHARS[id].fallbackColor);
+}
+
+const SCENARIOS = {
+  yu: [
+    {
+      season: '春・基礎看護実習のはじまり',
+      messages: [
+        { speaker: 'narrator', text: '実習初日の朝。記録ファイルを抱えて少し緊張気味のゆうくん。' },
+        { speaker: 'toka', expr: '通常・笑顔', text: 'おはよう、ゆうくん！一緒に頑張ろうね！' },
+        { speaker: 'banso', expr: '通常・指導', text: 'お、揃ってるな。入口は一緒に見つけよう。まずは今日の目標、言えるか？' }
+      ],
+      choices: [
+        { text: '「根拠から整理して、全力で頑張ります！」', a: 10, b: 15, reply: { speaker: 'banso', expr: '笑顔・豪快', text: 'よし、その勢いだ！でも空回りには気をつけろよ。' } },
+        { text: '「トーカちゃんと一緒に確認しながら進めます！」', a: 20, b: 5, reply: { speaker: 'toka', expr: '照れ・キュン', text: 'えっ……う、うん！ありがとう、ゆうくん。' } },
+        { text: '「えっ！目標の紙、どこに置いたっけ……！」', a: 0, b: -5, reply: { speaker: 'toka', expr: 'ツッコミ・呆れ', text: 'ゆうくん、また空回りしてる……クリップボードの下だよ！' } }
+      ]
+    },
+    {
+      season: '夏・病棟実習の記録チェック',
+      messages: [
+        { speaker: 'narrator', text: '放課後のカンファレンス前。記録が赤ペンだらけで心が折れそう……。' },
+        { speaker: 'banso', expr: '真剣・傾聴', text: '患者さんの視点で考えよう。なぜ今このケアが必要なのか、言語化できるか？' }
+      ],
+      choices: [
+        { text: '「患者さんの一番つらい所に寄り添いたいです」', a: 15, b: 20, reply: { speaker: 'toka', expr: '真剣・しっかり', text: 'その視点、すごく大事だね。私も見直してみよう。' } },
+        { text: '「トーカちゃんのまとめ方を参考にさせてもらう！」', a: 20, b: 10, reply: { speaker: 'toka', expr: '照れ・キュン', text: 'も、もう……ちゃんと自分で考えてから見せてね？' } },
+        { text: '「ああっ、記録が真っ白……！」', a: 5, b: 0, reply: { speaker: 'banso', expr: 'ツッコミ・怒り', text: 'お、おまえら！まずは落ち着いて1行目から書け！' } }
+      ]
+    },
+    {
+      season: '冬・国試直前の帰り道',
+      messages: [
+        { speaker: 'narrator', text: '夕暮れの校門前。一緒に過去問を解き終えて、帰る時間がやってきた。' },
+        { speaker: 'toka', expr: '通常・笑顔', text: '今年もいよいよ本番だね。ここまで一緒に頑張れてよかった。' }
+      ],
+      choices: [
+        { text: '「合格したら、真っ先にトーカちゃんに伝えたい！」', a: 25, b: 15, reply: { speaker: 'toka', expr: '照れ・キュン', text: '……うん、待ってるね。絶対一緒に合格しよう！' } },
+        { text: '「まずは国試突破！悔いのないように出し切るぞ！」', a: 10, b: 25, reply: { speaker: 'banso', expr: '笑顔・豪快', text: 'よく頑張ったな！本番も自分の足で立て。' } }
+      ]
+    }
+  ],
+  toka: [
+    {
+      season: '春・頼られる優等生の朝',
+      messages: [
+        { speaker: 'narrator', text: '今日も完璧に準備を整えたトーカちゃん。隣のゆうくんが慌てている。' },
+        { speaker: 'yu', expr: '空回り・大慌て', text: 'えっ！そこ、違うの！？ああっ、資料がバラバラに……！' }
+      ],
+      choices: [
+        { text: '「大丈夫、一緒に整理しよう！」と笑顔で手伝う', a: 20, b: 10, reply: { speaker: 'yu', expr: '感激・涙', text: 'トーカちゃん、ありがとう……！（涙）' } },
+        { text: '「自分の記録もあるから、要点だけ伝えるね」', a: 10, b: 20, reply: { speaker: 'banso', expr: '真剣・傾聴', text: 'いい距離感だ。自分が抱え込みすぎるなよ。' } }
+      ]
+    },
+    {
+      season: '夏・完璧主義と揺れる心',
+      messages: [
+        { speaker: 'narrator', text: 'みんなに頼られる一方で、少し疲れがたまってしまった夜。' },
+        { speaker: 'yu', expr: '照れ・キュン', text: 'トーカちゃん、顔色少し疲れてない？俺にできることあったら言ってよ！' }
+      ],
+      choices: [
+        { text: '「……ありがとう、ちょっとだけ弱音吐いてもいい？」', a: 25, b: 15, reply: { speaker: 'yu', expr: '感激・涙', text: 'う、うん……！いつでも聞くから！' } },
+        { text: '「平気だよ、ありがとう！」と強がる', a: 5, b: -5, reply: { speaker: 'banso', expr: '真剣・傾聴', text: '無理するな。弱さを見せるのも信頼だぞ。' } }
+      ]
+    },
+    {
+      season: '冬・国試直前の約束',
+      messages: [
+        { speaker: 'narrator', text: '模試の結果を手に、校庭のベンチで2人きり。' },
+        { speaker: 'yu', expr: 'やる気・ドヤ顔', text: 'よし、過去問の仕上げは完璧だ！トーカちゃんはどう？' }
+      ],
+      choices: [
+        { text: '「ゆうくんの真っ直ぐな所に、何度も救われたよ」', a: 25, b: 20, reply: { speaker: 'yu', expr: '照れ・キュン', text: 'う、うん……（ドキドキ）俺も一緒だよ！' } },
+        { text: '「最後まで、2人で支え合って合格しようね」', a: 15, b: 25, reply: { speaker: 'banso', expr: '笑顔・豪快', text: 'いいコンビになったな。胸を張って行け！' } }
+      ]
+    }
+  ],
+  banso: [
+    {
+      season: '春・指導のはじまり',
+      messages: [
+        { speaker: 'narrator', text: '今年も個性的な学生2人（ゆうくんとトーカちゃん）がやってきた。' },
+        { speaker: 'yu', expr: 'やる気・ドヤ顔', text: 'ばんそうさん！実習、完璧にこなします！' },
+        { speaker: 'toka', expr: '通常・笑顔', text: 'よろしくお願いします！' }
+      ],
+      choices: [
+        { text: '「入口は一緒に見つけよう。考えろ・選べ・動け！」', a: 20, b: 15, reply: { speaker: 'yu', expr: '感激・涙', text: 'はいっ、ついていきます！' } },
+        { text: '「よし、まずは2人だけで話し合ってみろ」', a: 10, b: 20, reply: { speaker: 'toka', expr: '真剣・しっかり', text: 'わかりました、根拠から整理してみます！' } }
+      ]
+    },
+    {
+      season: '夏・距離感のジレンマ',
+      messages: [
+        { speaker: 'narrator', text: '実習室でゆうくんとトーカちゃんが少しギクシャクしているようだ。' },
+        { speaker: 'toka', expr: 'ツッコミ・呆れ', text: 'ゆうくん、また空回りしてる……もう。' }
+      ],
+      choices: [
+        { text: '「お、おまえら！まずは患者さんの視点で考えよう」', a: 20, b: 10, reply: { speaker: 'yu', expr: '空回り・大慌て', text: 'す、すみません！やり直します！' } },
+        { text: 'あえて口を出さず、遠くからそっと見守る', a: 10, b: 25, reply: { speaker: 'narrator', text: '数分後、2人は自分たちで解決して笑顔を取り戻した。' } }
+      ]
+    },
+    {
+      season: '冬・旅立ちを見守る日',
+      messages: [
+        { speaker: 'narrator', text: '国家試験の朝。立派に成長した2人の背中が眩しい。' },
+        { speaker: 'yu', expr: 'やる気・ドヤ顔', text: 'ばんそうさん、俺たち行ってきます！' }
+      ],
+      choices: [
+        { text: '「よく頑張ったな！自分を信じて行ってこい！」', a: 25, b: 25, reply: { speaker: 'toka', expr: '通常・笑顔', text: 'はいっ、合格したら真っ先に報告します！' } },
+        { text: '「（心の中で）お前たちなら、大丈夫だ」と親指を立てる', a: 15, b: 25, reply: { speaker: 'narrator', text: '2人の笑顔が朝の光にきらめいた。' } }
+      ]
+    }
+  ]
+};
+
+let currentTab = 'yu';
+let state = { charId: 'yu', step: 0, statA: 50, statB: 50, logs: [], waitingReply: false };
+
+function refreshKeyVisual() {
+  const kvImg = document.getElementById('kvImg');
+  const kvPh = document.getElementById('kvPlaceholder');
+  const src = customImages.kv || 'images/keyvisual.jpg';
+  kvImg.style.display = 'block';
+  kvPh.style.display = 'none';
+  kvImg.src = src;
+}
+
+function renderTitleCard() {
+  const c = CHARS[currentTab];
+  const card = document.getElementById('charCard');
+  card.innerHTML = `
+    <div class="char-head">
+      <div class="avatar">
+        <img src="${getCharImgSrc(c.id)}" alt="${c.name}" onerror="this.onerror=null;this.src='${getCharFallback(c.id)}';">
+      </div>
+      <div class="char-meta">
+        <span class="role" style="background:${c.badgeBg};color:${c.badgeColor};">${c.role}</span>
+        <h2>${c.routeTitle}</h2>
+        <div class="motto">モットー：${c.motto}</div>
+      </div>
+    </div>
+    <p class="char-desc">${c.shortDesc}</p>
+    <div class="card-actions">
+      <button class="btn-secondary" onclick="openProfile('${c.id}')">プロフィール</button>
+      <button class="btn-primary" style="background:${c.btnColor};" onclick="startGame('${c.id}')">このルートで始める</button>
+    </div>
+  `;
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentTab = btn.dataset.char;
+    renderTitleCard();
+  });
+});
+
+function startGame(charId) {
+  state = { charId, step: 0, statA: 45, statB: 45, logs: [], waitingReply: false };
+  document.getElementById('screenTitle').classList.add('hidden');
+  document.getElementById('screenEnding').classList.add('hidden');
+  document.getElementById('screenGame').classList.remove('hidden');
+  document.getElementById('btnHome').classList.remove('hidden');
+  loadScene();
+}
+
+function goHome() {
+  document.getElementById('screenTitle').classList.remove('hidden');
+  document.getElementById('screenGame').classList.add('hidden');
+  document.getElementById('screenEnding').classList.add('hidden');
+  document.getElementById('btnHome').classList.add('hidden');
+  refreshKeyVisual();
+  renderTitleCard();
+}
+
+document.getElementById('btnHome').addEventListener('click', goHome);
+document.getElementById('btnSettings').addEventListener('click', () => openModal('settingsModal'));
+
+function renderStats() {
+  const c = CHARS[state.charId];
+  const a = Math.max(0, Math.min(100, state.statA));
+  const b = Math.max(0, Math.min(100, state.statB));
+  document.getElementById('statsBar').innerHTML = `
+    <div class="stat-row">
+      <span class="stat-label">${c.statA.label}</span>
+      <div class="progress"><div class="progress-fill" style="width:${a}%;background:${c.statA.color};"></div></div>
+      <span class="stat-val">${a}</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-label">${c.statB.label}</span>
+      <div class="progress"><div class="progress-fill" style="width:${b}%;background:${c.statB.color};"></div></div>
+      <span class="stat-val">${b}</span>
+    </div>
+  `;
+}
+
+function loadScene() {
+  const list = SCENARIOS[state.charId];
+  if (state.step >= list.length) {
+    showEnding();
+    return;
+  }
+  const scene = list[state.step];
+  document.getElementById('sceneBadge').textContent = scene.season;
+  state.logs = [...scene.messages];
+  renderStats();
+  renderChat();
+  renderChoices(scene.choices);
+}
+
+function renderChat() {
+  const box = document.getElementById('chatLog');
+  box.innerHTML = state.logs.map(m => {
+    if (m.speaker === 'narrator') {
+      return `<div class="msg"><div class="bubble narrator">${m.text}</div></div>`;
+    }
+    const c = CHARS[m.speaker];
+    return `
+      <div class="msg">
+        <div class="msg-avatar">
+          <img src="${getCharImgSrc(c.id)}" alt="${c.name}" onerror="this.onerror=null;this.src='${getCharFallback(c.id)}';">
+        </div>
+        <div class="bubble">
+          <div class="bubble-head">
+            <span class="speaker">${c.name}</span>
+            ${m.expr ? `<span class="expr-tag">${m.expr}</span>` : ''}
+          </div>
+          <p class="bubble-text">${m.text}</p>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderChoices(choices) {
+  const box = document.getElementById('choicesBox');
+  box.innerHTML = '';
+  choices.forEach(ch => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = ch.text;
+    btn.onclick = () => {
+      state.statA = Math.max(0, Math.min(100, state.statA + ch.a));
+      state.statB = Math.max(0, Math.min(100, state.statB + ch.b));
+      state.logs.push({ speaker: 'narrator', text: `選択：${ch.text}` });
+      if (ch.reply) state.logs.push(ch.reply);
+      renderStats();
+      renderChat();
+      box.innerHTML = '';
+      const nextBtn = document.createElement('button');
+      nextBtn.className = 'btn-primary';
+      nextBtn.style.background = CHARS[state.charId].btnColor;
+      nextBtn.textContent = (state.step + 1 < SCENARIOS[state.charId].length) ? '次の季節へ ▶' : 'エンディングを見る ✨';
+      nextBtn.onclick = () => { state.step++; loadScene(); };
+      box.appendChild(nextBtn);
+    };
+    box.appendChild(btn);
+  });
+}
+
+function getEndingData() {
+  const total = state.statA + state.statB;
+  const c = CHARS[state.charId];
+  if (total >= 150) {
+    return { type: 'BEST END', title: `${c.name}・恋も合格も満開エンド`, msg: '実習も国試も、そして大切な想いも。すべてが実った最高の一年になりました！' };
+  } else if (state.statB >= state.statA) {
+    return { type: 'NORMAL END', title: `${c.name}・堅実合格エンド`, msg: '一歩ずつ根拠を積み重ねて、見事に次の春へ。絆はこれからもっと深まります。' };
+  } else {
+    return { type: 'SWEET END', title: `${c.name}・ときめき絆エンド`, msg: 'お互いを想い合う気持ちが何よりの支え。一緒にいればどんな壁も越えられる！' };
+  }
+}
+
+function showEnding() {
+  document.getElementById('screenGame').classList.add('hidden');
+  document.getElementById('screenEnding').classList.remove('hidden');
+  const end = getEndingData();
+  const c = CHARS[state.charId];
+  document.getElementById('endingCard').innerHTML = `
+    <span class="ending-type">${end.type}</span>
+    <h2>${end.title}</h2>
+    <p>${end.msg}</p>
+    <p style="font-size:12px;font-weight:700;color:#334155;">${c.statA.label}: ${state.statA} ／ ${c.statB.label}: ${state.statB}</p>
+    <button class="btn-primary" style="width:100%;background:${c.btnColor};margin-bottom:8px;" onclick="generateWallpaper()">📱 このエンディングを待ち受け画像にする</button>
+    <button class="btn-secondary" style="width:100%;" onclick="goHome()">タイトルに戻る</button>
+    <div id="wallpaperArea"></div>
+  `;
+}
+
+function generateWallpaper() {
+  const canvas = document.getElementById('wallpaperCanvas');
+  const ctx = canvas.getContext('2d');
+  const end = getEndingData();
+  const c = CHARS[state.charId];
+
+  const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
+  grad.addColorStop(0, '#DBEAFE');
+  grad.addColorStop(0.5, '#FCE7F3');
+  grad.addColorStop(1, '#EDE9FE');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1080, 1920);
+
+  // Safe zone top margin for clock
+  ctx.fillStyle = 'rgba(255,255,255,0.88)';
+  ctx.fillRect(90, 420, 900, 1120);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#BE185D';
+  ctx.font = 'bold 42px sans-serif';
+  ctx.fillText(end.type, 540, 560);
+
+  ctx.fillStyle = '#0F172A';
+  ctx.font = 'bold 58px sans-serif';
+  ctx.fillText(end.title, 540, 660);
+
+  ctx.fillStyle = '#475569';
+  ctx.font = '38px sans-serif';
+  const words = end.msg;
+  ctx.fillText(words.slice(0, 18), 540, 1280);
+  if (words.length > 18) ctx.fillText(words.slice(18, 36), 540, 1340);
+
+  ctx.fillStyle = '#334155';
+  ctx.font = 'bold 34px sans-serif';
+  ctx.fillText(`${c.statA.label}: ${state.statA}  /  ${c.statB.label}: ${state.statB}`, 540, 1450);
+
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(540, 950, 230, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+    ctx.drawImage(img, 310, 720, 460, 460);
+    ctx.restore();
+    finishWallpaper(canvas, end.title);
+  };
+  img.onerror = () => {
+    ctx.fillStyle = c.fallbackColor;
+    ctx.beginPath();
+    ctx.arc(540, 950, 210, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 140px sans-serif';
+    ctx.fillText(c.name[0], 540, 1000);
+    finishWallpaper(canvas, end.title);
+  };
+  img.src = getCharImgSrc(c.id);
+}
+
+function finishWallpaper(canvas, title) {
+  try {
+    const dataUrl = canvas.toDataURL('image/png');
+    document.getElementById('wallpaperArea').innerHTML = `
+      <img class="wallpaper-preview" src="${dataUrl}" alt="待ち受け画像">
+      <a href="${dataUrl}" download="ending-wallpaper.png" class="btn-secondary" style="display:block;text-align:center;text-decoration:none;margin-top:8px;">PNGをダウンロード</a>
+    `;
+  } catch (e) {
+    document.getElementById('wallpaperArea').innerHTML = `<p style="font-size:12px;color:#B91C1C;margin-top:8px;">画像の書き出しに失敗しました（CORS制限）。ローカル保存画像から設定してお試しください。</p>`;
+  }
+}
+
+function openProfile(id) {
+  const c = CHARS[id];
+  document.getElementById('profileModalTitle').textContent = `${c.name} プロフィール`;
+  document.getElementById('profileModalBody').innerHTML = `
+    <p style="font-size:13px;font-weight:700;color:${c.badgeColor};margin-top:0;">${c.role} ／ モットー：${c.motto}</p>
+    <ul style="font-size:13px;color:#334155;padding-left:18px;">
+      ${c.traits.map(t => `<li style="margin-bottom:4px;">${t}</li>`).join('')}
+    </ul>
+  `;
+  openModal('profileModal');
+}
+
+function handleUpload(key, input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    customImages[key] = e.target.result;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customImages));
+    refreshKeyVisual();
+    renderTitleCard();
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearImages() {
+  localStorage.removeItem(STORAGE_KEY);
+  Object.keys(customImages).forEach(k => delete customImages[k]);
+  refreshKeyVisual();
+  renderTitleCard();
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+refreshKeyVisual();
+renderTitleCard();
+</script>
+</body>
+</html>
