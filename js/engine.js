@@ -1,7 +1,7 @@
 /* engine.js — チャット進行・パラメータ計算・分岐（Step 2: 1〜3年生編＋エンディング判定）
    エンディング判定（docs/schedule.md §4）:
    BEST END: A軸+B軸 合計150以上 / NORMAL END: B軸≧A軸 / SWEET END: 上記以外
-   TODO(Step 3): ending.html / js/wallpaper.js（1080×1920待ち受けPNG）を接続する。 */
+   Step 3: エンディングから ending.html（1080×1920待ち受けPNG）へ接続済み。 */
 (function () {
   'use strict';
 
@@ -314,14 +314,23 @@
       state.routeId,
       ending.title,
       ending.text + '（' + axes.a + ' ' + clamp(state.a) + '／' + axes.b + ' ' + clamp(state.b) +
-      '／合計 ' + (clamp(state.a) + clamp(state.b)) + '）' +
-      ' 待ち受け画像（1080×1920）は Step 3 で接続します。'
+      '／合計 ' + (clamp(state.a) + clamp(state.b)) + '）'
     );
     el.choicesBox.innerHTML = '';
 
+    var wallpaper = document.createElement('a');
+    wallpaper.className = 'btn primary';
+    wallpaper.style.textAlign = 'center';
+    wallpaper.style.textDecoration = 'none';
+    wallpaper.textContent = '待ち受け画像を作る（1080×1920）';
+    wallpaper.href = 'ending.html?route=' + encodeURIComponent(state.routeId) +
+      '&rank=' + encodeURIComponent(rank) +
+      '&a=' + clamp(state.a) + '&b=' + clamp(state.b);
+    el.choicesBox.appendChild(wallpaper);
+
     var retry = document.createElement('button');
     retry.type = 'button';
-    retry.className = 'btn primary';
+    retry.className = 'btn';
     retry.textContent = '同じ主人公で最初から';
     retry.addEventListener('click', function () { startRoute(state.routeId); });
     el.choicesBox.appendChild(retry);
