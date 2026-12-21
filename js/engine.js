@@ -1,14 +1,40 @@
-/* engine.js — チャット進行・パラメータ計算・分岐（Step 1: 1年生編）
-   TODO(Step 2): year2.js / year3.js とエンディング判定（BEST/NORMAL/SWEET）を接続する。
+/* engine.js — チャット進行・パラメータ計算・分岐（Step 2: 1〜3年生編＋エンディング判定）
+   エンディング判定（docs/schedule.md §4）:
+   BEST END: A軸+B軸 合計150以上 / NORMAL END: B軸≧A軸 / SWEET END: 上記以外
    TODO(Step 3): ending.html / js/wallpaper.js（1080×1920待ち受けPNG）を接続する。 */
 (function () {
   'use strict';
 
   var SAVE_KEY = 'nursing_love_sim_save_v1';
-  var INITIAL = 50;
+  /* 初期値40: 合計80から、バランスの良い選択を重ねてBEST（合計150）に届く設計。
+     A寄り/B寄りの選択は反対軸が少し下がるため、片方だけではBESTに届かない。 */
+  var INITIAL = 40;
 
   var assets = window.LoveSimAssets;
   var year1 = window.LoveSimYear1;
+  var year2 = window.LoveSimYear2;
+  var year3 = window.LoveSimYear3;
+
+  /* 1〜3年生編を1本のシナリオ列として接続する（場面数: 6+7+8=21） */
+  var ROUTES = {};
+  Object.keys(year1.routes).forEach(function (id) {
+    ROUTES[id] = year1.routes[id]
+      .concat(year2 ? year2.routes[id] : [])
+      .concat(year3 ? year3.routes[id] : []);
+  });
+  var YEAR_BOUNDARIES = [6, 13]; // sceneIndex <6:1年生 / <13:2年生 / 以降:3年生
+
+  function schoolYearOf(sceneIndex) {
+    if (sceneIndex < YEAR_BOUNDARIES[0]) return 1;
+    if (sceneIndex < YEAR_BOUNDARIES[1]) return 2;
+    return 3;
+  }
+
+  function judgeEnding(a, b) {
+    if (a + b >= 150) return 'BEST';
+    if (b >= a) return 'NORMAL';
+    return 'SWEET';
+  }
 
   var el = {
     headerTitle: document.getElementById('header-title'),
@@ -51,9 +77,15 @@
       var raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return null;
       var s = JSON.parse(raw);
-      if (!s || !year1.routes[s.routeId]) return null;
+      if (!s || !ROUTES[s.routeId]) return null;
       if (typeof s.sceneIndex !== 'number') return null;
       s.log = Array.isArray(s.log) ? s.log : [];
+      if (!s.v) {
+        /* Step 1時代のセーブ（初期値50・旧スケール）を新スケールへ換算する */
+        s.a = clamp(Math.round(INITIAL + (clamp(s.a) - 50) * 0.6));
+        s.b = clamp(Math.round(INITIAL + (clamp(s.b) - 50) * 0.6));
+        s.v = 2;
+      }
       return s;
     } catch (e) {
       return null;
@@ -74,12 +106,17 @@
     var old = document.getElementById('btn-continue');
     if (old) old.remove();
     var saved = loadSave();
+    /* Step 1時代の「1年生編・完」セーブも、続き（2年生編）から再開できるようにする */
+    if (saved && saved.finished && saved.sceneIndex < ROUTES[saved.routeId].length) {
+      saved.finished = false;
+    }
     if (saved && !saved.finished) {
       var btn = document.createElement('button');
       btn.id = 'btn-continue';
       btn.type = 'button';
       btn.className = 'btn';
-      btn.textContent = 'つづきから（' + assets.CHARACTERS[saved.routeId].name + '編）';
+      btn.textContent = 'つづきから（' + assets.CHARACTERS[saved.routeId].name + '編・' +
+        schoolYearOf(saved.sceneIndex) + '年生）';
       btn.addEventListener('click', function () {
         state = saved;
         showScreen(el.screenPlay);
@@ -132,6 +169,7 @@
 
   function startRoute(routeId) {
     state = {
+      v: 2,
       routeId: routeId,
       sceneIndex: 0,
       a: INITIAL,
@@ -144,7 +182,7 @@
     renderScene();
   }
 
-  function scenes() { return year1.routes[state.routeId]; }
+  function scenes() { return ROUTES[state.routeId]; }
 
   function renderStatus() {
     var axes = year1.axes[state.routeId];
@@ -197,7 +235,7 @@
     el.choicesBox.innerHTML = '';
 
     if (state.sceneIndex >= scenes().length) {
-      renderYear1End();
+      renderEnding();
       return;
     }
 
@@ -229,7 +267,7 @@
     var next = document.createElement('button');
     next.type = 'button';
     next.className = 'btn primary';
-    next.textContent = isLast ? '1年生編を終える' : 'つぎへ';
+    next.textContent = isLast ? 'エンディングへ' : 'つぎへ';
     next.addEventListener('click', function () {
       state.sceneIndex += 1;
       save();
@@ -238,23 +276,59 @@
     el.choicesBox.appendChild(next);
   }
 
-  function renderYear1End() {
+  var ENDINGS = {
+    yu: {
+      BEST:   { title: 'BEST END｜恋も合格も満開エンド',
+                text: '合格発表の帰り道、ゆうくんはトーカちゃんに真っ先に想いを伝えた。看護師1年目も、2人で支え合って進んでいく。' },
+      NORMAL: { title: 'NORMAL END｜堅実合格エンド',
+                text: '看護力を積み重ねて、ゆうくんは無事に合格した。トーカちゃんとの距離は、現場で少しずつ縮めていく。' },
+      SWEET:  { title: 'SWEET END｜ときめき絆エンド',
+                text: '合格の喜びを分かち合う2人。看護師としての課題は山ほどあるけれど、絆は誰にも負けない。' }
+    },
+    toka: {
+      BEST:   { title: 'BEST END｜恋も合格も満開エンド',
+                text: '弱音を見せられる相手と、自分を大切にする余裕を手に入れて、トーカちゃんは合格した。寄り添う看護は、まず自分から。' },
+      NORMAL: { title: 'NORMAL END｜堅実合格エンド',
+                text: '心の余裕を守りながら、トーカちゃんは堅実に合格した。ゆうくんとの関係は、現場でゆっくり育てていく。' },
+      SWEET:  { title: 'SWEET END｜ときめき絆エンド',
+                text: '合格の喜びを分かち合う2人。抱え込みすぎないことは、これからの課題。それでも絆は本物だ。' }
+    },
+    banso: {
+      BEST:   { title: 'BEST END｜伝説の見守りエンド',
+                text: '信頼と距離感、その両方を守り切った。旅立つ2人の背中を見送るばんそうさんの姿は、学生たちの間で語り継がれる。' },
+      NORMAL: { title: 'NORMAL END｜見守りエンド',
+                text: '2人は無事に合格し、旅立っていった。ばんそうさんは静かに次の学生を迎える。それが指導者の日常だ。' },
+      SWEET:  { title: 'SWEET END｜絆の見守りエンド',
+                text: '少し踏み込みすぎた日もあったけれど、2人との絆は確かに残った。卒業後も、便りが届く関係が続いていく。' }
+    }
+  };
+
+  function renderEnding() {
     state.finished = true;
+    var rank = judgeEnding(clamp(state.a), clamp(state.b));
+    state.ending = rank;
     save();
     var axes = year1.axes[state.routeId];
-    var hero = assets.CHARACTERS[state.routeId];
+    var ending = ENDINGS[state.routeId][rank];
     setDialogue(
       state.routeId,
-      '1年生編・完',
-      hero.name + 'の1年生が終わりました。' +
-      axes.a + ' ' + clamp(state.a) + '／' + axes.b + ' ' + clamp(state.b) + '。' +
-      '2年生編（領域別実習〜学園祭〜春休み）は Step 2 で接続します。'
+      ending.title,
+      ending.text + '（' + axes.a + ' ' + clamp(state.a) + '／' + axes.b + ' ' + clamp(state.b) +
+      '／合計 ' + (clamp(state.a) + clamp(state.b)) + '）' +
+      ' 待ち受け画像（1080×1920）は Step 3 で接続します。'
     );
     el.choicesBox.innerHTML = '';
 
+    var retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'btn primary';
+    retry.textContent = '同じ主人公で最初から';
+    retry.addEventListener('click', function () { startRoute(state.routeId); });
+    el.choicesBox.appendChild(retry);
+
     var again = document.createElement('button');
     again.type = 'button';
-    again.className = 'btn primary';
+    again.className = 'btn';
     again.textContent = '主人公を選び直す';
     again.addEventListener('click', renderSelect);
     el.choicesBox.appendChild(again);
@@ -276,6 +350,8 @@
     clearSave();
     renderTitle();
   });
+
+  window.LoveSimEngine = { judgeEnding: judgeEnding, schoolYearOf: schoolYearOf };
 
   renderTitle();
 })();
