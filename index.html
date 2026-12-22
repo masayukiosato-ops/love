@@ -137,33 +137,26 @@
       font-size: 12px;
     }
     .stage-card {
+      position: relative;
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 12px;
-      background: var(--surface);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .stage-top {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-    }
-    .portrait {
-      width: 84px;
-      aspect-ratio: 4 / 5;
-      flex: 0 0 84px;
-      border-radius: 10px;
       overflow: hidden;
-      background: #ffffff;
-      border: 1px solid var(--border);
+      aspect-ratio: 4 / 5;
+      background: var(--surface-soft);
     }
-    .portrait img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
+    .stage-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .portrait {
+      position: absolute; left: 50%; bottom: 108px; transform: translateX(-50%);
+      width: 62%; max-width: 260px; aspect-ratio: 1 / 1;
+      border-radius: 16px; overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,.25);
+      background: #ffffff;
+    }
+    .portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .dialogue-box {
+      position: absolute; left: 10px; right: 10px; bottom: 10px;
+      background: rgba(255,255,255,.92); border-radius: 12px; padding: 10px 12px;
+      box-shadow: 0 4px 16px rgba(0,0,0,.18);
     }
     .speaker { font-size: 12px; font-weight: 700; color: var(--accent); }
     .dialogue { font-size: 14px; line-height: 1.65; margin: 4px 0 0; }
@@ -222,15 +215,14 @@
       <section id="screen-play" class="screen" aria-label="進行中">
         <div class="status-bar" id="status-bar"></div>
         <div class="stage-card">
-          <div class="stage-top">
-            <div class="portrait">
-              <img id="img-speaker" alt="キャラクター" />
-            </div>
-            <div>
-              <div id="scene-label" style="font-size:11px;color:var(--muted);"></div>
-              <div id="speaker-name" class="speaker"></div>
-              <p id="dialogue-text" class="dialogue"></p>
-            </div>
+          <img id="img-bg" class="stage-bg" alt="背景" />
+          <div class="portrait">
+            <img id="img-speaker" alt="キャラクター" />
+          </div>
+          <div class="dialogue-box">
+            <div id="scene-label" style="font-size:11px;color:var(--muted);"></div>
+            <div id="speaker-name" class="speaker"></div>
+            <p id="dialogue-text" class="dialogue"></p>
           </div>
         </div>
         <div id="choices-box" class="choices"></div>

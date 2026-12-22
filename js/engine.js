@@ -48,6 +48,7 @@
     btnBackTitle: document.getElementById('btn-back-title'),
     statusBar: document.getElementById('status-bar'),
     imgSpeaker: document.getElementById('img-speaker'),
+    imgBg: document.getElementById('img-bg'),
     sceneLabel: document.getElementById('scene-label'),
     speakerName: document.getElementById('speaker-name'),
     dialogueText: document.getElementById('dialogue-text'),
@@ -221,7 +222,19 @@
     el.logBox.scrollTop = el.logBox.scrollHeight;
   }
 
+  function bgFor(label) {
+    var l = label || '';
+    if (/入学式|戴帽式/.test(l)) return 'images/bg_entrance.jpg';
+    if (/演習/.test(l)) return 'images/bg_practice.jpg';
+    if (/実習|オリエンテーション/.test(l)) return 'images/bg_ward.jpg';
+    if (/国家試験・本番/.test(l)) return 'images/bg_exam.jpg';
+    if (/卒業式|合格発表|学園祭|春休み|修了|激励会/.test(l)) return 'images/bg_graduation.jpg';
+    if (/試験|模試|勉強会|研究|ケーススタディ|総括/.test(l)) return 'images/bg_library.jpg';
+    return 'images/bg_classroom.jpg';
+  }
+
   function setDialogue(speakerId, label, text, expr) {
+    if (el.imgBg) el.imgBg.src = bgFor(label);
     el.sceneLabel.textContent = label || '';
     el.speakerName.textContent = assets.CHARACTERS[speakerId]
       ? assets.CHARACTERS[speakerId].name : '';
